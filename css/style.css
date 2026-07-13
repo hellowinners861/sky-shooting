@@ -1,0 +1,435 @@
+:root {
+  color-scheme: dark;
+  font-family: "Segoe UI", "Yu Gothic UI", "Hiragino Sans", sans-serif;
+  --cyan: #61e8ff;
+  --cyan-soft: rgba(97, 232, 255, 0.25);
+  --amber: #ffc857;
+  --danger: #ff5b55;
+  --panel: rgba(4, 16, 27, 0.78);
+  --line: rgba(148, 223, 238, 0.38);
+}
+
+* {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html,
+body {
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  overflow: hidden;
+  background: #07111b;
+  overscroll-behavior: none;
+}
+
+body {
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.game-shell {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  height: 100dvh;
+  min-height: 320px;
+  isolation: isolate;
+  overflow: hidden;
+  touch-action: none;
+}
+
+#gameCanvas {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(#57b7ea 0%, #9de1f6 54%, #eaf8fb 55%, #96c9dc 100%);
+  touch-action: none;
+}
+
+.hud {
+  position: absolute;
+  z-index: 5;
+  top: max(10px, env(safe-area-inset-top));
+  left: 50%;
+  width: min(580px, calc(100% - 24px));
+  transform: translateX(-50%);
+  color: #e9fbff;
+  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.65));
+  pointer-events: none;
+}
+
+.hud__brand {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  margin-bottom: 5px;
+  color: var(--cyan);
+  font-size: clamp(0.62rem, 1.4vw, 0.76rem);
+  font-weight: 800;
+  letter-spacing: 0.22em;
+}
+
+.hud__wing {
+  width: clamp(24px, 6vw, 52px);
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--cyan));
+}
+
+.hud__wing--right {
+  transform: scaleX(-1);
+}
+
+.hud__meters {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(80px, 1fr));
+  gap: 6px;
+  margin: 0;
+}
+
+.hud__item {
+  position: relative;
+  min-height: 52px;
+  padding: 6px 13px 7px;
+  border: 1px solid var(--line);
+  background: linear-gradient(180deg, rgba(8, 28, 43, 0.88), rgba(2, 13, 23, 0.66));
+  clip-path: polygon(7px 0, calc(100% - 7px) 0, 100% 7px, 100% 100%, 0 100%, 0 7px);
+  text-align: center;
+}
+
+.hud__item dt {
+  color: #9fdbe5;
+  font-size: clamp(0.58rem, 1.5vw, 0.7rem);
+  font-weight: 700;
+  letter-spacing: 0.16em;
+}
+
+.hud__item dd {
+  margin: 0;
+  color: var(--cyan);
+  font-family: Consolas, "Courier New", monospace;
+  font-size: clamp(1.12rem, 3vw, 1.55rem);
+  font-weight: 700;
+  line-height: 1.05;
+  text-shadow: 0 0 10px rgba(97, 232, 255, 0.5);
+}
+
+.hud__item--health dd {
+  color: #8effad;
+}
+
+.hud__item--speed dd {
+  color: var(--amber);
+}
+
+.hud__item small {
+  margin-left: 3px;
+  font-size: 0.5em;
+}
+
+.status-message {
+  width: max-content;
+  max-width: 92%;
+  min-height: 23px;
+  margin: 6px auto 0;
+  padding: 3px 16px;
+  border-inline: 1px solid var(--cyan-soft);
+  background: linear-gradient(90deg, transparent, rgba(1, 12, 22, 0.75) 18%, rgba(1, 12, 22, 0.75) 82%, transparent);
+  color: #fff;
+  font-size: clamp(0.68rem, 1.8vw, 0.82rem);
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-align: center;
+}
+
+.reticle {
+  position: absolute;
+  z-index: 3;
+  top: 50%;
+  left: 50%;
+  width: clamp(54px, 9vw, 88px);
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+  border: 2px solid rgba(170, 245, 255, 0.78);
+  border-radius: 50%;
+  box-shadow: 0 0 10px rgba(46, 226, 255, 0.27), inset 0 0 10px rgba(46, 226, 255, 0.15);
+  opacity: 0.8;
+  pointer-events: none;
+}
+
+.reticle::before,
+.reticle::after {
+  position: absolute;
+  inset: 50% auto auto 50%;
+  background: #b7f7ff;
+  content: "";
+  transform: translate(-50%, -50%);
+}
+
+.reticle::before {
+  width: 130%;
+  height: 1px;
+}
+
+.reticle::after {
+  width: 1px;
+  height: 130%;
+}
+
+.reticle__dot {
+  position: absolute;
+  z-index: 1;
+  top: 50%;
+  left: 50%;
+  width: 5px;
+  height: 5px;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background: var(--amber);
+  box-shadow: 0 0 7px var(--amber);
+}
+
+.controls {
+  position: absolute;
+  z-index: 8;
+  bottom: max(18px, env(safe-area-inset-bottom));
+  touch-action: none;
+}
+
+.controls--direction {
+  left: max(18px, env(safe-area-inset-left));
+  display: grid;
+  grid-template: repeat(3, clamp(48px, 8.2vw, 68px)) / repeat(3, clamp(48px, 8.2vw, 68px));
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(26, 54, 66, 0.42) 0 34%, rgba(3, 13, 22, 0.72) 35% 64%, transparent 65%);
+}
+
+.control-button {
+  min-width: 44px;
+  min-height: 44px;
+  border: 1px solid rgba(169, 229, 241, 0.5);
+  color: #eaffff;
+  font: inherit;
+  font-weight: 800;
+  cursor: pointer;
+  touch-action: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.control-button:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: 3px;
+}
+
+.direction-button {
+  border-radius: 12px;
+  background: linear-gradient(145deg, rgba(25, 54, 68, 0.92), rgba(4, 17, 28, 0.94));
+  box-shadow: inset 0 1px rgba(255, 255, 255, 0.14), 0 4px 10px rgba(0, 0, 0, 0.35);
+  font-size: clamp(1rem, 2.7vw, 1.4rem);
+}
+
+.direction-button--up {
+  grid-area: 1 / 2;
+}
+
+.direction-button--left {
+  grid-area: 2 / 1;
+}
+
+.direction-button--right {
+  grid-area: 2 / 3;
+}
+
+.direction-button--down {
+  grid-area: 3 / 2;
+}
+
+.direction-pad__center {
+  grid-area: 2 / 2;
+  place-self: center;
+  width: 42%;
+  aspect-ratio: 1;
+  border: 1px solid rgba(97, 232, 255, 0.28);
+  border-radius: 50%;
+  background: rgba(4, 14, 23, 0.8);
+  box-shadow: inset 0 0 8px rgba(0, 0, 0, 0.8);
+}
+
+.controls--action {
+  right: max(18px, env(safe-area-inset-right));
+  display: grid;
+  grid-template: auto auto / auto auto;
+  gap: 10px;
+  align-items: end;
+}
+
+.throttle-button {
+  display: grid;
+  min-width: clamp(58px, 9vw, 76px);
+  min-height: 54px;
+  padding: 5px 10px;
+  border-radius: 10px;
+  background: linear-gradient(160deg, rgba(24, 56, 68, 0.95), rgba(5, 18, 28, 0.95));
+  box-shadow: inset 0 1px rgba(255, 255, 255, 0.14), 0 4px 10px rgba(0, 0, 0, 0.35);
+}
+
+.throttle-button:first-child {
+  grid-area: 1 / 1;
+}
+
+.throttle-button:last-child {
+  grid-area: 2 / 1;
+}
+
+.control-button__icon {
+  color: var(--cyan);
+  font-size: 1.25rem;
+  line-height: 1;
+}
+
+.control-button__label {
+  font-size: clamp(0.65rem, 1.5vw, 0.78rem);
+  letter-spacing: 0.05em;
+}
+
+.fire-button {
+  grid-area: 1 / 2 / 3;
+  align-self: center;
+  display: grid;
+  place-items: center;
+  width: clamp(78px, 12vw, 98px);
+  aspect-ratio: 1;
+  border: 3px solid rgba(255, 210, 94, 0.75);
+  border-radius: 50%;
+  background: radial-gradient(circle at 42% 34%, #ff7b68, #a8171e 58%, #4b0910 100%);
+  box-shadow: inset 0 0 0 5px rgba(70, 5, 10, 0.32), 0 0 0 3px rgba(0, 0, 0, 0.45), 0 7px 14px rgba(0, 0, 0, 0.45);
+  text-shadow: 0 1px 2px #4a0000;
+}
+
+.fire-button__mark {
+  width: 17px;
+  height: 17px;
+  margin-top: 5px;
+  border: 2px solid #fff3d0;
+  border-radius: 50%;
+  box-shadow: 0 0 7px rgba(255, 236, 170, 0.8);
+}
+
+.control-button:is(:active, .is-active) {
+  transform: translateY(2px) scale(0.96);
+  border-color: var(--cyan);
+  filter: brightness(1.28);
+  box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.5), 0 0 15px var(--cyan-soft);
+}
+
+.fire-button:is(:active, .is-active) {
+  border-color: #fff0a6;
+  box-shadow: inset 0 0 14px rgba(255, 238, 170, 0.45), 0 0 24px rgba(255, 70, 45, 0.58);
+}
+
+.cockpit-frame {
+  position: absolute;
+  z-index: 2;
+  bottom: -9vh;
+  width: 42vw;
+  height: 34vh;
+  border-top: clamp(8px, 1.4vw, 18px) solid rgba(13, 27, 35, 0.88);
+  pointer-events: none;
+}
+
+.cockpit-frame--left {
+  left: -7vw;
+  transform: rotate(17deg);
+}
+
+.cockpit-frame--right {
+  right: -7vw;
+  transform: rotate(-17deg);
+}
+
+@media (orientation: portrait) {
+  .hud {
+    width: calc(100% - 16px);
+  }
+
+  .hud__meters {
+    gap: 3px;
+  }
+
+  .hud__item {
+    min-height: 48px;
+    padding-inline: 5px;
+  }
+
+  .controls {
+    bottom: max(14px, env(safe-area-inset-bottom));
+  }
+
+  .controls--direction {
+    left: max(8px, env(safe-area-inset-left));
+    grid-template: repeat(3, clamp(44px, 16vw, 58px)) / repeat(3, clamp(44px, 16vw, 58px));
+  }
+
+  .controls--action {
+    right: max(8px, env(safe-area-inset-right));
+    gap: 6px;
+  }
+
+  .throttle-button {
+    min-width: 52px;
+    padding-inline: 6px;
+  }
+
+  .fire-button {
+    width: clamp(72px, 21vw, 88px);
+  }
+}
+
+@media (max-height: 460px) {
+  .hud__brand {
+    display: none;
+  }
+
+  .status-message {
+    min-height: 19px;
+    margin-top: 3px;
+    padding-block: 2px;
+  }
+
+  .hud__item {
+    min-height: 43px;
+    padding-block: 4px;
+  }
+
+  .controls {
+    bottom: max(8px, env(safe-area-inset-bottom));
+  }
+
+  .controls--direction {
+    grid-template: repeat(3, 46px) / repeat(3, 46px);
+  }
+
+  .throttle-button {
+    min-height: 46px;
+  }
+
+  .fire-button {
+    width: 76px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
